@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>היומן שלי</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1f2937; /* Dark Blue/Black */
+            --accent: #3b82f6; /* Blue */
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --gray: #6b7280;
+            --border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            direction: rtl;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: relative; /* חשוב עבור המיקום של רשימת החיפוש */
+        }
+
+        header h1 { margin: 0 0 5px 0; font-size: 1.5rem; text-align: center; }
+        #date-display { color: var(--gray); font-size: 0.9rem; margin-bottom: 20px; text-align: center; }
+
+        /* כרטיסי סיכום */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-value { font-size: 1.4rem; font-weight: bold; display: block; }
+        .stat-label { font-size: 0.85rem; color: var(--gray); }
+        .cal-val { color: #f59e0b; }
+        .prot-val { color: #10b981; }
+
+        /* אזור הקלט */
+        .input-section {
+            background: #fff;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 0.95rem; }
+        
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Rubik', sans-serif;
+            font-size: 1rem;
+            box-sizing: border-box; /* מונע חריגה מהרוחב */
+            background: white;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--primary); border-width: 2px; margin-bottom: 14px; }
+
+        /* --- עיצוב הרשימה הנפתחת (התיקון) --- */
+        .suggestions-list {
+            position: absolute;
+            top: 75px; /* מתחת לשדה החיפוש */
+            right: 0;
+            left: 0;
+            background: white;
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .suggestion-item {
+            padding: 15px;
+            border-bottom: 1px solid #f3f4f6;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .suggestion-item:hover { background-color: #eff6ff; }
+
+        .add-btn {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .add-btn:active { transform: scale(0.98); }
+
+        /* רשימת האוכל */
+        h3 { margin-bottom: 15px; font-size: 1.1rem; text-align: right; }
+
+        .food-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .food-details strong { display: block; font-size: 1rem; margin-bottom: 3px; }
+        .food-details span { font-size: 0.85rem; color: var(--gray); }
+        
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0 10px;
+            font-weight: bold;
+        }
+
+        .edit-goals {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: var(--accent);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>היומן שלי</h1>
+        <div id="date-display"></div>
+    </header>
+
+    <div class="summary-grid">
+        <div class="stat-card">
+            <span class="stat-value cal-val" id="total-cal">0</span>
+            <span class="stat-label">קלוריות (מתוך <span id="goal-cal">2000</span>)</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value prot-val" id="total-prot">0</span>
+            <span class="stat-label">חלבון (מתוך <span id="goal-prot">150</span>)</span>
+        </div>
+    </div>
+
+    <div class="input-section">
+        <label>בחר מאכל מהרשימה:</label>
+        
+        <input type="text" id="food-search" placeholder="התחל להקליד (למשל: חזה עוף...)" autocomplete="off">
+        
+        <div id="suggestions" class="suggestions-list"></div>
+
+        <label>כמות (יחידות או משקל בגרמים):</label>
+        <input type="number" id="amount" placeholder="לדוגמה: 2 (יחידות) או 200 (גרם)" inputmode="decimal">
+
+        <button class="add-btn" onclick="addFood()">הוסף לארוחה</button>
+    </div>
+
+    <div class="list-section">
+        <h3>מה אכלתי היום?</h3>
+        <ul id="food-list" style="list-style: none; padding: 0;"></ul>
+        <div id="empty-state" style="text-align: center; color: #9ca3af; margin-top: 20px;">הרשימה ריקה</div>
+        <div class="edit-goals" onclick="editGoals()">שנה יעדים יומיים</div>
+    </div>
+</div>
+
+<script>
+    // --- מאגר נתונים משופר (יחידות + גרמים) ---
+    const foodDB = {
+        // בשר ועוף
+        "חזה עוף (יחידה צלויה - 150 גרם)": { cal: 250, prot: 45, type: "unit" },
+        "חזה עוף (לפי 100 גרם)": { cal: 165, prot: 31, type: "gram" },
+        "שניצל מטוגן (יחידה בינונית)": { cal: 280, prot: 20, type: "unit" },
+        "פרגית (לפי 100 גרם)": { cal: 190, prot: 24, type: "gram" },
+        "קציצת בקר (יחידה)": { cal: 200, prot: 18, type: "unit" },
+        
+        // דגים (חדש!)
+        "פילה סלמון (לפי 100 גרם)": { cal: 208, prot: 20, type: "gram" },
+        "פילה סלמון (יחידה בינונית - 200 גרם)": { cal: 416, prot: 40, type: "unit" },
+
+        // ביצים וגבינות
+        "ביצה קשה/חביתה (יחידה L)": { cal: 80, prot: 7, type: "unit" },
+        "חלבון ביצה (יחידה)": { cal: 17, prot: 3.6, type: "unit" },
+        "קוטג' 5% (גביע שלם 250 גרם)": { cal: 230, prot: 27, type: "unit" },
+        "קוטג' 5% (כף גדושה)": { cal:
